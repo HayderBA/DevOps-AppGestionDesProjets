@@ -1,15 +1,16 @@
 package tn.esprit.backend.service;
 
-import tn.esprit.backend.entity.ProjetDetaille;
+import tn.esprit.backend.dto.ProjetDetailleDTO;
 
 import java.util.List;
 
 public interface IProjetDetailleService {
-    ProjetDetaille addProjetDetaille(ProjetDetaille projetDetaille);
-    ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille);
+
+    ProjetDetailleDTO addProjetDetaille(ProjetDetailleDTO projetDetaille);
+    ProjetDetailleDTO updateProjetDetaille(ProjetDetailleDTO projetDetaille);
     void deleteProjetDetaille(Long id);
-    ProjetDetaille getProjetDetailleById(Long id);
-    List<ProjetDetaille> getAllProjetsDetailles();
-    List<ProjetDetaille> getProjetDetaillesByProjet(Long projetId);
-    ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId);
+    ProjetDetailleDTO getProjetDetailleById(Long id);
+    List<ProjetDetailleDTO> getAllProjetsDetailles();
+    List<ProjetDetailleDTO> getProjetDetaillesByProjet(Long projetId);
+    ProjetDetailleDTO assignProjetDetailleToProjet(Long projetDetailleId, Long projetId);
 }

@@ -1,7 +1,9 @@
+
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.EquipeDTO;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
@@ -20,14 +22,41 @@ public class EquipeServiceImpl implements IEquipeService {
     EntrepriseRepository entrepriseRepository;
     ProjetRepository projetRepository;
 
-    @Override
-    public Equipe addEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+    private EquipeDTO convertToDTO(Equipe equipe) {
+        return new EquipeDTO(
+                equipe.getId(),
+                equipe.getNom(),
+                equipe.getSpecialite(),
+                equipe.getEntreprise() != null
+                        ? equipe.getEntreprise().getId()
+                        : null
+        );
+    }
+
+    private Equipe convertToEntity(EquipeDTO dto) {
+        Equipe equipe = new Equipe();
+        equipe.setId(dto.getId());
+        equipe.setNom(dto.getNom());
+        equipe.setSpecialite(dto.getSpecialite());
+
+        if (dto.getEntrepriseId() != null) {
+            Entreprise entreprise = entrepriseRepository
+                    .findById(dto.getEntrepriseId())
+                    .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+            equipe.setEntreprise(entreprise);
+        }
+
+        return equipe;
     }
 
     @Override
-    public Equipe updateEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+    public EquipeDTO addEquipe(EquipeDTO dto) {
+        return convertToDTO(equipeRepository.save(convertToEntity(dto)));
+    }
+
+    @Override
+    public EquipeDTO updateEquipe(EquipeDTO dto) {
+        return convertToDTO(equipeRepository.save(convertToEntity(dto)));
     }
 
     @Override
@@ -36,33 +65,49 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
-    public Equipe getEquipeById(Long id) {
-        return equipeRepository.findById(id).orElse(null);
+    public EquipeDTO getEquipeById(Long id) {
+        return equipeRepository.findById(id)
+                .map(this::convertToDTO)
+                .orElse(null);
     }
 
     @Override
-    public List<Equipe> getAllEquipes() {
-        return equipeRepository.findAll();
+    public List<EquipeDTO> getAllEquipes() {
+        return equipeRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 
     @Override
-    public List<Equipe> getEquipesByEntreprise(Long entrepriseId) {
-        return equipeRepository.findByEntrepriseId(entrepriseId);
+    public List<EquipeDTO> getEquipesByEntreprise(Long entrepriseId) {
+        return equipeRepository.findByEntrepriseId(entrepriseId)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 
     @Override
-    public Equipe assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElse(null);
+    public EquipeDTO assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
+        Equipe equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        Entreprise entreprise = entrepriseRepository.findById(entrepriseId)
+                .orElseThrow(() -> new RuntimeException("Entreprise introuvable"));
+
         equipe.setEntreprise(entreprise);
-        return equipeRepository.save(equipe);
+        return convertToDTO(equipeRepository.save(equipe));
     }
 
     @Override
-    public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
-        Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
-        Projet projet = projetRepository.findById(projetId).orElse(null);
+    public EquipeDTO assignEquipeToProjet(Long equipeId, Long projetId) {
+        Equipe equipe = equipeRepository.findById(equipeId)
+                .orElseThrow(() -> new RuntimeException("Equipe introuvable"));
+
+        Projet projet = projetRepository.findById(projetId)
+                .orElseThrow(() -> new RuntimeException("Projet introuvable"));
+
         equipe.getProjets().add(projet);
-        return equipeRepository.save(equipe);
+        return convertToDTO(equipeRepository.save(equipe));
     }
 }
